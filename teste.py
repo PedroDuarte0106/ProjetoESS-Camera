@@ -2,6 +2,7 @@ import cv2
 import mediapipe as mp
 import numpy as np
 import time
+from pathlib import Path
 
 fall_start_time=None
 prev_angle = None
@@ -9,7 +10,7 @@ prev_time = None
 prev_center = None
 still_start_time = None
 
-MODEL_PATH = "pose_landmarker_full.task"
+MODEL_PATH = Path(__file__).with_name("pose_landmarker_full.task").as_posix()
 
 BaseOptions = mp.tasks.BaseOptions
 PoseLandmarker = mp.tasks.vision.PoseLandmarker
@@ -24,6 +25,11 @@ options = PoseLandmarkerOptions(
 
 cap = cv2.VideoCapture(0)
 
+if not cap.isOpened():
+    raise RuntimeError("Nao foi possivel abrir a camara. Verifica as permissoes da camara no macOS.")
+
+start_time = time.time()
+
 with PoseLandmarker.create_from_options(options) as landmarker:
 
     while cap.isOpened():
@@ -35,13 +41,14 @@ with PoseLandmarker.create_from_options(options) as landmarker:
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-        timestamp_ms = int(cap.get(cv2.CAP_PROP_POS_MSEC))
+        timestamp_ms = int((time.time() - start_time) * 1000)
 
         result = landmarker.detect_for_video(mp_image, timestamp_ms)
 
         text = "A analisar..."
         color = (255, 255, 255)
         angle = 0
+        movement = 0
 
         if result.pose_landmarks:
             pose = result.pose_landmarks[0]

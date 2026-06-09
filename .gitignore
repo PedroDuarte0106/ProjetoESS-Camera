@@ -1,0 +1,7 @@
+venv/
+venv310/
+venv310_antigo/
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
